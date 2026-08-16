@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Quest 🎮</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,Helvetica,sans-serif;min-height:100vh;background:linear-gradient(135deg,#101936,#241052,#083d56);color:#fff;display:flex;align-items:center;justify-content:center;padding:18px}
+.app{width:min(920px,100%);min-height:650px;background:rgba(10,15,38,.88);border:1px solid rgba(255,255,255,.14);border-radius:28px;box-shadow:0 25px 70px rgba(0,0,0,.45);overflow:hidden}
+.screen{display:none;padding:34px}.screen.active{display:block}
+h1{font-size:clamp(42px,8vw,76px);letter-spacing:-3px;background:linear-gradient(90deg,#7cf6ff,#a98bff,#ff8ee8);-webkit-background-clip:text;color:transparent;text-align:center}
+h2{font-size:34px;margin-bottom:12px}.sub{text-align:center;color:#bfc7e9;margin:10px auto 28px;max-width:600px;line-height:1.5}
+.btn{border:0;border-radius:15px;padding:15px 22px;font-size:17px;font-weight:800;cursor:pointer;transition:.2s;background:linear-gradient(90deg,#6cecff,#9b7cff);color:#10152f;box-shadow:0 8px 24px rgba(102,221,255,.2)}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn.secondary{background:rgba(255,255,255,.09);color:#fff;box-shadow:none}
+.center{text-align:center}.hero{padding:35px 10px}.logo{font-size:80px;text-align:center;margin-bottom:8px}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:25px 0}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:18px;text-align:center}.card b{display:block;font-size:25px;margin-bottom:5px}.card span{color:#bdc6e8;font-size:14px}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:22px 0}.level{padding:14px 8px;border-radius:15px;background:#171f45;border:1px solid #303968;text-align:center;color:#c8cdea}.level.active{background:linear-gradient(135deg,#44308e,#17627b);color:#fff;border-color:#72edff}.level.done{opacity:.7}
+.topbar{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:16px;flex-wrap:wrap}.stats{display:flex;gap:9px;flex-wrap:wrap}.pill{background:rgba(255,255,255,.08);padding:9px 13px;border-radius:999px;font-weight:700}.progress{height:10px;background:#20294f;border-radius:99px;overflow:hidden;margin:14px 0 28px}.progress>div{height:100%;background:linear-gradient(90deg,#65efff,#b27cff);width:0%;transition:.3s}
+.question{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:28px;margin-bottom:18px}.phase{color:#78efff;font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:1.5px}.question h3{font-size:26px;margin:12px 0 22px;line-height:1.35}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}.answer{background:#171f45;color:#fff;border:1px solid #313b69;border-radius:15px;padding:16px;text-align:left;font-size:16px;font-weight:700;cursor:pointer}.answer:hover{border-color:#70eaff;background:#1d2854}.answer.correct{background:#174d45;border-color:#50efb0}.answer.wrong{background:#56283e;border-color:#ff7098}.answer:disabled{cursor:default}
+.feedback{text-align:center;min-height:28px;font-weight:800;margin:10px}.timerbar{height:7px;background:#272f53;border-radius:99px;overflow:hidden}.timerbar div{height:100%;width:100%;background:#71efff;transition:width 1s linear}
+.result-score{font-size:70px;font-weight:900;text-align:center;background:linear-gradient(90deg,#72efff,#c08cff);-webkit-background-clip:text;color:transparent}
+.rank{font-size:25px;text-align:center;margin:5px 0 24px}.review{text-align:left;max-height:230px;overflow:auto;margin:18px 0}.review div{padding:10px;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}.small{font-size:13px;color:#aeb8dc}
+@media(max-width:650px){.screen{padding:23px 17px}.rules{grid-template-columns:1fr}.levels{grid-template-columns:1fr 1fr}.answers{grid-template-columns:1fr}.question h3{font-size:21px}.logo{font-size:60px}}
+</style>
+</head>
+<body>
+<div class="app">
+<section id="start" class="screen active">
+  <div class="hero">
+    <div class="logo">🎮</div>
+    <h1>English Quest</h1>
+    <p class="sub">Uma aventura para testar seu inglês! Complete as fases, acumule pontos e torne-se o English Master.</p>
+    <div class="rules">
+      <div class="card"><b>❤️ 3</b><span>vidas</span></div>
+      <div class="card"><b>⭐ 100</b><span>pontos por acerto</span></div>
+      <div class="card"><b>⏱️ 20s</b><span>por pergunta</span></div>
+    </div>
+    <button class="btn" onclick="startGame()">COMEÇAR A AVENTURA 🚀</button>
+  </div>
+</section>
+
+<section id="game" class="screen">
+  <div class="topbar">
+    <div class="stats"><div class="pill" id="phasePill">Fase 1</div><div class="pill">⭐ <span id="score">0</span></div><div class="pill">❤️ <span id="lives">3</span></div></div>
+    <div class="pill">⏱️ <span id="time">20</span>s</div>
+  </div>
+  <div class="levels" id="levels"></div>
+  <div class="timerbar"><div id="timerFill"></div></div>
+  <div class="progress"><div id="progressFill"></div></div>
+  <div class="question">
+    <div class="phase" id="phaseName"></div>
+    <h3 id="questionText"></h3>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+</section>
+
+<section id="result" class="screen">
+  <div class="center">
+    <div style="font-size:70px">🏆</div>
+    <h2>Quest concluída!</h2>
+    <div class="result-score" id="finalScore">0</div>
+    <div class="rank" id="rank"></div>
+    <p class="sub" id="resultText"></p>
+    <div class="review" id="review"></div>
+    <button class="btn" onclick="startGame()">JOGAR NOVAMENTE 🔄</button>
+  </div>
+</section>
+</div>
+
+<script>
+const questions=[
+ {phase:"Vocabulary",q:'What is the meaning of "book"?',a:["Livro","Caneta","Mesa","Janela"],c:0},
+ {phase:"Vocabulary",q:'Which word means "cachorro"?',a:["Cat","Dog","Bird","Fish"],c:1},
+ {phase:"Vocabulary",q:'Choose the opposite of "hot".',a:["Warm","Cold","Fast","Tall"],c:1},
+ {phase:"Grammar",q:"She ___ to school every day.",a:["go","goes","going","gone"],c:1},
+ {phase:"Grammar",q:"They ___ playing soccer now.",a:["is","am","are","be"],c:2},
+ {phase:"Grammar",q:"I ___ a student.",a:["are","is","am","be"],c:2},
+ {phase:"Verb Challenge",q:'What is the past of "eat"?',a:["Eated","Eats","Ate","Eating"],c:2},
+ {phase:"Verb Challenge",q:'What is the past of "go"?',a:["Goed","Went","Gone","Going"],c:1},
+ {phase:"Verb Challenge",q:'Choose the correct form: "He ___ TV yesterday."',a:["watch","watches","watched","watching"],c:2},
+ {phase:"Translation",q:'"I am very tired." means:',a:["Eu estou muito feliz.","Eu estou muito cansado(a).","Eu estou com fome.","Eu estou atrasado(a)."],c:1},
+ {phase:"Translation",q:'"Where do you live?" means:',a:["O que você está fazendo?","Onde você mora?","Quando você chega?","Quem é você?"],c:1},
+ {phase:"Translation",q:'"I like music." means:',a:["Eu gosto de música.","Eu odeio música.","Eu toco música.","Eu escuto rádio."],c:0},
+ {phase:"Final Boss",q:"If I ___ enough money, I would travel to England.",a:["have","had","will have","having"],c:1},
+ {phase:"Final Boss",q:"Which sentence is correct?",a:["She don't like coffee.","She doesn't likes coffee.","She doesn't like coffee.","She not like coffee."],c:2},
+ {phase:"Final Boss",q:"Choose the best option: \"I have lived here ___ 2020.\"",a:["for","since","during","at"],c:1}
+];
+
+let index=0,score=0,lives=3,time=20,timer=null,answered=false,history=[];
+const phaseStarts=[0,3,6,9,12];
+const phaseNames=["Vocabulary","Grammar","Verb Challenge","Translation","Final Boss"];
+
+function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));document.getElementById(id).classList.add("active")}
+function startGame(){index=0;score=0;lives=3;history=[];show("game");renderLevels();loadQuestion()}
+function renderLevels(){document.getElementById("levels").innerHTML=phaseNames.map((p,i)=>`<div class="level ${i===0?"active":""}" id="lvl${i}">⭐<br>${p}</div>`).join("")}
+function currentPhase(){return Math.floor(index/3)}
+function loadQuestion(){
+ if(index>=questions.length){endGame();return}
+ answered=false;clearInterval(timer);time=20;
+ const x=questions[index], p=currentPhase();
+ document.getElementById("phasePill").textContent=`Fase ${p+1}/5`;
+ document.getElementById("phaseName").textContent=x.phase;
+ document.getElementById("questionText").textContent=x.q;
+ document.getElementById("score").textContent=score;
+ document.getElementById("lives").textContent=lives;
+ document.getElementById("time").textContent=time;
+ document.getElementById("progressFill").style.width=((index/questions.length)*100)+"%";
+ document.querySelectorAll(".level").forEach((el,i)=>{el.classList.toggle("active",i===p);el.classList.toggle("done",i<p)});
+ const box=document.getElementById("answers");box.innerHTML="";
+ x.a.forEach((ans,i)=>{const b=document.createElement("button");b.className="answer";b.textContent=String.fromCharCode(65+i)+") "+ans;b.onclick=()=>answer(i,b);box.appendChild(b)});
+ document.getElementById("feedback").textContent="";
+ document.getElementById("timerFill").style.width="100%";
+ timer=setInterval(()=>{time--;document.getElementById("time").textContent=time;document.getElementById("timerFill").style.width=(time/20*100)+"%";if(time<=0){clearInterval(timer);answer(-1,null)}},1000);
+}
+function answer(choice,button){
+ if(answered)return;answered=true;clearInterval(timer);
+ const x=questions[index], correct=choice===x.c;
+ document.querySelectorAll(".answer").forEach(b=>b.disabled=true);
+ if(button)button.classList.add(correct?"correct":"wrong");
+ if(!correct){const bs=document.querySelectorAll(".answer");bs[x.c].classList.add("correct");lives--;document.getElementById("lives").textContent=lives}
+ else{let bonus=time>15?50:0;score+=100+bonus;document.getElementById("score").textContent=score}
+ document.getElementById("feedback").textContent=correct?`✅ Correct! ${time>15?"+150 pontos!":"+100 pontos!"}`:`❌ A resposta certa era "${x.a[x.c]}".`;
+ history.push({q:x.q,correct,chosen:choice>=0?x.a[choice]:"Tempo esgotado",right:x.a[x.c]});
+ setTimeout(()=>{if(lives<=0){endGame()}else{index++;loadQuestion()}},1100);
+}
+function endGame(){
+ clearInterval(timer);show("result");
+ document.getElementById("finalScore").textContent=score+" pts";
+ let rank=score>=1500?"👑 ENGLISH MASTER":score>=1000?"🥇 ENGLISH PRO":score>=600?"🥈 ENGLISH EXPLORER":"🥉 ENGLISH BEGINNER";
+ document.getElementById("rank").textContent=rank;
+ document.getElementById("resultText").textContent=`Você respondeu ${history.filter(x=>x.correct).length} de ${questions.length} perguntas corretamente.`;
+ document.getElementById("review").innerHTML=history.map((x,i)=>`<div><b>${i+1}. ${x.q}</b><br><span class="small">${x.correct?"✅ "+x.chosen:"❌ Sua resposta: "+x.chosen+" · Correta: "+x.right}</span></div>`).join("");
+}
+</script>
+</body>
+</html>
